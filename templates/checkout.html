@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Luxeora Cosmetics{% endblock %}
+
+{% block content %}
+<section class="checkout-section">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-lock"></i> Secure Checkout
+        </h1>
+        
+        <div class="checkout-grid">
+            <div class="checkout-form">
+                <form method="POST" action="{{ url_for('checkout') }}">
+                    <div class="checkout-card">
+                        <h2><i class="fas fa-shipping-fast"></i> Shipping Address</h2>
+                        
+                        <div class="form-group">
+                            <label for="address">Delivery Address *</label>
+                            <textarea id="address" name="address" rows="4" required placeholder="Enter your complete delivery address">{{ user.address if user else '' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="checkout-card">
+                        <h2><i class="fas fa-credit-card"></i> Payment Method</h2>
+                        
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="cod" checked>
+                                <div class="payment-option-content">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <span>Cash on Delivery</span>
+                                </div>
+                            </label>
+                            
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="card">
+                                <div class="payment-option-content">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>Credit/Debit Card</span>
+                                </div>
+                            </label>
+                            
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="upi">
+                                <div class="payment-option-content">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    <span>UPI Payment</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-place-order">
+                        <i class="fas fa-check-circle"></i> Place Order
+                    </button>
+                </form>
+            </div>
+            
+            <div class="checkout-summary">
+                <h2>Order Summary</h2>
+                
+                <div class="checkout-items">
+                    {% for item in cart_items %}
+                        <div class="checkout-item">
+                            <img src="{{ url_for('static', filename='images/cosmetic_images/' + item.image_url) }}" alt="{{ item.name }}">
+                            <div class="checkout-item-info">
+                                <p class="checkout-item-name">{{ item.name }}</p>
+                                <p class="checkout-item-qty">Qty: {{ item.quantity }}</p>
+                            </div>
+                            <p class="checkout-item-price">₹{{ "%.2f"|format(item.price * item.quantity) }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="summary-divider"></div>
+                
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ "%.2f"|format(total) }}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>{% if total >= 999 %}FREE{% else %}₹50.00{% endif %}</span>
+                </div>
+                
+                <div class="summary-row">
+                    <span>Tax (18%)</span>
+                    <span>₹{{ "%.2f"|format(total * 0.18) }}</span>
+                </div>
+                
+                <div class="summary-divider"></div>
+                
+                <div class="summary-total">
+                    <span>Total Amount</span>
+                    <span>₹{{ "%.2f"|format(total * 1.18 + (50 if total < 999 else 0)) }}</span>
+                </div>
+                
+                <div class="checkout-features">
+                    <div class="checkout-feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Payment</span>
+                    </div>
+                    <div class="checkout-feature">
+                        <i class="fas fa-undo"></i>
+                        <span>Easy Returns</span>
+                    </div>
+                    <div class="checkout-feature">
+                        <i class="fas fa-truck"></i>
+                        <span>Fast Delivery</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - Luxeora Cosmetics{% endblock %}
+
+{% block content %}
+<section class="orders-section">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-box"></i> My Orders
+        </h1>
+        
+        {% if orders %}
+            <div class="orders-list">
+                {% for order_data in orders %}
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-id">
+                                <strong>Order #{{ order_data.order.id }}</strong>
+                                <span class="order-status status-{{ order_data.order.status|lower }}">
+                                    {{ order_data.order.status }}
+                                </span>
+                            </div>
+                            <div class="order-date">
+                                <i class="far fa-calendar"></i>
+                                {{ order_data.order.created_at }}
+                            </div>
+                        </div>
+                        
+                        <div class="order-items">
+                            {% for item in order_data.items %}
+                                <div class="order-item">
+                                    <img src="{{ url_for('static', filename='images/cosmetic_images/' + item.image_url) }}" alt="{{ item.name }}">
+                                    <div class="order-item-info">
+                                        <p class="order-item-name">{{ item.name }}</p>
+                                        <p class="order-item-qty">Quantity: {{ item.quantity }}</p>
+                                    </div>
+                                    <p class="order-item-price">₹{{ "%.2f"|format(item.price * item.quantity) }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="order-footer">
+                            <div class="order-address">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ order_data.order.shipping_address }}</span>
+                            </div>
+                            <div class="order-total">
+                                <strong>Total: ₹{{ "%.2f"|format(order_data.order.total_amount) }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-orders">
+                <i class="fas fa-box-open"></i>
+                <h2>No orders yet</h2>
+                <p>Start shopping to see your orders here!</p>
+                <a href="{{ url_for('index') }}" class="btn-shop-now">
+                    <i class="fas fa-shopping-bag"></i> Start Shopping
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

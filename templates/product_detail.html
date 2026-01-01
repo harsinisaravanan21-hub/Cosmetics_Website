@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Luxeora Cosmetics{% endblock %}
+
+{% block content %}
+<section class="product-detail-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('index', category=product.category) }}">{{ product.category }}</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </div>
+        
+        <div class="product-detail-grid">
+            <div class="product-detail-image">
+                <img src="{{ url_for('static', filename='images/cosmetic_images/' + product.image_url) }}" alt="{{ product.name }}">
+                {% if product.rating >= 4.8 %}
+                    <span class="product-badge-large">Bestseller</span>
+                {% endif %}
+            </div>
+            
+            <div class="product-detail-info">
+                <div class="product-brand-large">{{ product.brand }}</div>
+                <h1 class="product-title">{{ product.name }}</h1>
+                
+                <div class="product-rating-large">
+                    <div class="stars">
+                        {% for i in range(5) %}
+                            {% if i < product.rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="rating-text">{{ product.rating }} out of 5</span>
+                </div>
+                
+                <div class="product-price-large">₹{{ "%.2f"|format(product.price) }}</div>
+                
+                <div class="product-description">
+                    <h3>Product Description</h3>
+                    <p>{{ product.description }}</p>
+                </div>
+                
+                <div class="product-features">
+                    <h3>Key Features</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> Premium quality ingredients</li>
+                        <li><i class="fas fa-check-circle"></i> Long-lasting formula</li>
+                        <li><i class="fas fa-check-circle"></i> Dermatologically tested</li>
+                        <li><i class="fas fa-check-circle"></i> Cruelty-free</li>
+                    </ul>
+                </div>
+                
+                <div class="product-stock">
+                    {% if product.stock > 0 %}
+                        <span class="in-stock"><i class="fas fa-check-circle"></i> In Stock ({{ product.stock }} available)</span>
+                    {% else %}
+                        <span class="out-of-stock"><i class="fas fa-times-circle"></i> Out of Stock</span>
+                    {% endif %}
+                </div>
+                
+                {% if session.user_id %}
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="post" class="product-action-form">
+                        <div class="quantity-selector">
+                            <label for="quantity">Quantity:</label>
+                            <div class="quantity-input">
+                                <button type="button" onclick="decrementQuantity()">-</button>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                                <button type="button" onclick="incrementQuantity({{ product.stock }})">+</button>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button type="submit" class="btn-add-cart-large">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                            <button type="button" class="btn-wishlist">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="login-prompt">
+                        <a href="{{ url_for('login') }}" class="btn-login-large">
+                            <i class="fas fa-sign-in-alt"></i> Login to Purchase
+                        </a>
+                    </div>
+                {% endif %}
+                
+                <div class="product-meta">
+                    <div class="meta-item">
+                        <strong>Category:</strong> {{ product.category }}
+                    </div>
+                    <div class="meta-item">
+                        <strong>Brand:</strong> {{ product.brand }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Products -->
+        {% if related_products %}
+            <div class="related-products-section">
+                <h2 class="section-title">You May Also Like</h2>
+                <div class="products-grid">
+                    {% for rel_product in related_products %}
+                        <div class="product-card">
+                            <div class="product-image">
+                                <img src="{{ url_for('static', filename='images/cosmetic_images/' + rel_product.image_url) }}" alt="{{ rel_product.name }}">
+                                <div class="product-overlay">
+                                    <a href="{{ url_for('product_detail', product_id=rel_product.id) }}" class="btn-quick-view">
+                                        <i class="fas fa-eye"></i> Quick View
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div class="product-info">
+                                <div class="product-brand">{{ rel_product.brand }}</div>
+                                <h3 class="product-name">
+                                    <a href="{{ url_for('product_detail', product_id=rel_product.id) }}">{{ rel_product.name }}</a>
+                                </h3>
+                                <div class="product-price">₹{{ "%.2f"|format(rel_product.price) }}</div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+function incrementQuantity(max) {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) < max) {
+        input.value = parseInt(input.value) + 1;
+    }
+}
+
+function decrementQuantity() {
+    const input = document.getElementById('quantity');
+    if (parseInt(input.value) > 1) {
+        input.value = parseInt(input.value) - 1;
+    }
+}
+</script>
+{% endblock %}

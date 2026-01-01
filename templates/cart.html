@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - Luxeora Cosmetics{% endblock %}
+
+{% block content %}
+<section class="cart-section">
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-shopping-cart"></i> Shopping Cart
+        </h1>
+        
+        {% if cart_items %}
+            <div class="cart-grid">
+                <div class="cart-items">
+                    {% for item in cart_items %}
+                        <div class="cart-item">
+                            <div class="cart-item-image">
+                                <img src="{{ url_for('static', filename='images/cosmetic_images/' + item.image_url) }}" alt="{{ item.name }}">
+                            </div>
+                            
+                            <div class="cart-item-details">
+                                <h3 class="cart-item-name">{{ item.name }}</h3>
+                                <p class="cart-item-brand">{{ item.brand }}</p>
+                                <p class="cart-item-price">₹{{ "%.2f"|format(item.price) }}</p>
+                            </div>
+                            
+                            <div class="cart-item-quantity">
+                                <form action="{{ url_for('update_cart', cart_id=item.id) }}" method="post" class="quantity-form">
+                                    <div class="quantity-input">
+                                        <button type="button" onclick="updateQuantity(this, -1)">-</button>
+                                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.stock }}" onchange="this.form.submit()">
+                                        <button type="button" onclick="updateQuantity(this, 1)">+</button>
+                                    </div>
+                                </form>
+                            </div>
+                            
+                            <div class="cart-item-total">
+                                <p class="item-total">₹{{ "%.2f"|format(item.price * item.quantity) }}</p>
+                            </div>
+                            
+                            <div class="cart-item-remove">
+                                <a href="{{ url_for('remove_from_cart', cart_id=item.id) }}" class="btn-remove" onclick="return confirm('Remove this item from cart?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="cart-summary">
+                    <h2>Order Summary</h2>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹{{ "%.2f"|format(total) }}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>{% if total >= 999 %}FREE{% else %}₹50.00{% endif %}</span>
+                    </div>
+                    
+                    <div class="summary-row">
+                        <span>Tax (18%)</span>
+                        <span>₹{{ "%.2f"|format(total * 0.18) }}</span>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>₹{{ "%.2f"|format(total * 1.18 + (50 if total < 999 else 0)) }}</span>
+                    </div>
+                    
+                    <a href="{{ url_for('checkout') }}" class="btn-checkout">
+                        <i class="fas fa-lock"></i> Proceed to Checkout
+                    </a>
+                    
+                    <a href="{{ url_for('index') }}" class="btn-continue-shopping">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                    
+                    <div class="payment-methods">
+                        <p>We accept:</p>
+                        <div class="payment-icons">
+                            <i class="fab fa-cc-visa"></i>
+                            <i class="fab fa-cc-mastercard"></i>
+                            <i class="fab fa-cc-amex"></i>
+                            <i class="fab fa-cc-paypal"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart"></i>
+                <h2>Your cart is empty</h2>
+                <p>Add some beautiful products to get started!</p>
+                <a href="{{ url_for('index') }}" class="btn-shop-now">
+                    <i class="fas fa-shopping-bag"></i> Start Shopping
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<script>
+function updateQuantity(button, change) {
+    const input = button.parentElement.querySelector('input[type="number"]');
+    const currentValue = parseInt(input.value);
+    const newValue = currentValue + change;
+    const min = parseInt(input.min);
+    const max = parseInt(input.max);
+    
+    if (newValue >= min && newValue <= max) {
+        input.value = newValue;
+        input.form.submit();
+    }
+}
+</script>
+{% endblock %}
